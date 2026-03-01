@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>博客文章 — Dev Blog</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <style>
+    /* ===== Blog Toolbar ===== */
+    .blog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .blog-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .blog-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .sort-select {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      outline: none;
+      transition: border-color var(--transition-fast);
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+
+    .sort-select:focus {
+      border-color: var(--color-accent-green);
+    }
+
+    .sort-select option {
+      background: var(--color-bg-secondary);
+    }
+
+    /* ===== Search box with clear ===== */
+    .search-box-wrapper {
+      position: relative;
+      min-width: 280px;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      background: var(--color-text-muted);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--color-bg-primary);
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* ===== Tag Filters ===== */
+    .tag-filters-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tag-filters-label {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    #tag-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ===== Posts Grid ===== */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .posts-grid { grid-template-columns: 1fr; }
+      .blog-toolbar { flex-direction: column; align-items: stretch; }
+      .search-box-wrapper { min-width: 100%; }
+    }
+
+    /* ===== Count display ===== */
+    .count-display {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+      margin-bottom: 24px;
+    }
+
+    .count-display span {
+      color: var(--color-accent-green);
+    }
+
+    /* ===== Empty state ===== */
+    #empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 32px;
+      text-align: center;
+      grid-column: 1 / -1;
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    #empty-state h3 {
+      font-size: 18px;
+      color: var(--color-text-secondary);
+      margin-bottom: 8px;
+    }
+
+    #empty-state p {
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+
+    /* ===== Header decoration ===== */
+    .header-bg-decoration {
+      position: absolute;
+      right: 10%;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 96px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: rgba(0, 255, 65, 0.04);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-logo">
+        <span>&gt; blog</span><span class="cursor"></span>
+      </a>
+      <ul class="navbar-links">
+        <li><a href="index.html">~/home</a></li>
+        <li><a href="blog.html" class="active">~/blog</a></li>
+        <li><a href="about.html">~/about</a></li>
+      </ul>
+      <button class="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu">
+    <a href="index.html">~/home</a>
+    <a href="blog.html" class="active">~/blog</a>
+    <a href="about.html">~/about</a>
+  </div>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container page-header-inner" style="position:relative">
+      <div class="header-bg-decoration">ls ./posts</div>
+      <div class="page-header-cmd animate-fade-in">
+        <span class="prompt">$</span> ls -la ./posts | sort -k6 -r
+      </div>
+      <h1 class="animate-fade-in-up delay-100">技术博客</h1>
+      <p class="animate-fade-in-up delay-200">
+        分享系统编程、云原生、前端工程等技术实践，共
+        <strong id="total-count" style="color:var(--color-accent-green)">-</strong>
+        篇文章
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="section" style="padding-top:48px">
+    <div class="container">
+
+      <!-- Toolbar -->
+      <div class="blog-toolbar animate-fade-in">
+        <!-- Search -->
+        <div class="blog-toolbar-left">
+          <div class="search-box-wrapper">
+            <div class="search-box">
+              <span class="search-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              </span>
+              <input type="text" id="search-input" placeholder="搜索文章标题、内容或标签...">
+            </div>
+            <button class="search-clear-btn" id="search-clear" title="清空">✕</button>
+          </div>
+        </div>
+
+        <!-- Sort + Count -->
+        <div class="blog-toolbar-right">
+          <select class="sort-select" id="sort-select">
+            <option value="date-desc">最新优先</option>
+            <option value="date-asc">最早优先</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tag Filters -->
+      <div class="tag-filters-wrapper animate-fade-in delay-100">
+        <span class="tag-filters-label">// filter:</span>
+        <div id="tag-filters"></div>
+      </div>
+
+      <!-- Result Count -->
+      <p class="count-display animate-fade-in delay-200">
+        <span id="post-count-display">加载中...</span>
+      </p>
+
+      <!-- Posts Grid -->
+      <div class="posts-grid" id="posts-grid">
+        <div class="loading" style="grid-column:1/-1">Loading posts...</div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>未找到相关文章</h3>
+        <p>尝试修改搜索关键词或切换标签过滤</p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo-text">&gt; blog_</div>
+          <p>一个热爱代码的程序员，记录技术探索与思考。</p>
+        </div>
+        <div class="footer-links">
+          <div class="footer-links-group">
+            <h4>导航</h4>
+            <ul>
+              <li><a href="index.html">首页</a></li>
+              <li><a href="blog.html">博客</a></li>
+              <li><a href="about.html">关于我</a></li>
+            </ul>
+          </div>
+          <div class="footer-links-group">
+            <h4>主题</h4>
+            <ul>
+              <li><a href="blog.html?tag=Linux">Linux</a></li>
+              <li><a href="blog.html?tag=Rust">Rust</a></li>
+              <li><a href="blog.html?tag=Docker">Docker</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <p>© 2026 Dev Blog. Built with ❤️ &amp; ☕</p>
+        <div class="social-links">
+          <a href="#" class="social-link" title="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          </a>
+          <a href="#" class="social-link" title="Email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/posts.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/blog.js"></script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章详情 — Dev Blog</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <!-- highlight.js -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <style>
+    /* ===== Reading Progress Bar ===== */
+    .reading-progress-bar {
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(to right, var(--color-accent-green), var(--color-accent-cyan));
+      z-index: 999;
+      transition: width 0.1s linear;
+      box-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
+    }
+
+    /* ===== Post Header ===== */
+    .post-header {
+      padding: calc(var(--nav-height) + 48px) 0 48px;
+      background: linear-gradient(180deg, var(--color-bg-secondary) 0%, var(--color-bg-primary) 100%);
+      border-bottom: 1px solid var(--color-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .post-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(0,255,65,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .post-header-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      margin-bottom: 20px;
+      transition: color var(--transition-fast);
+    }
+
+    .back-link:hover {
+      color: var(--color-accent-green);
+    }
+
+    #post-title {
+      font-size: clamp(24px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 16px;
+      max-width: 800px;
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--color-text-muted);
+      font-size: 13px;
+      font-family: var(--font-mono);
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .post-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ===== Layout ===== */
+    .post-layout {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .post-layout {
+        grid-template-columns: 1fr;
+      }
+      .post-sidebar {
+        display: none;
+      }
+    }
+
+    /* ===== Sidebar TOC ===== */
+    .post-sidebar {
+      position: sticky;
+      top: calc(var(--nav-height) + 24px);
+    }
+
+    .toc-box {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    /* ===== Post Footer ===== */
+    .post-footer {
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .post-footer-tags {
+      margin-bottom: 32px;
+    }
+
+    .post-footer-tags h4 {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .adjacent-posts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .adjacent-posts { grid-template-columns: 1fr; }
+    }
+
+    .adjacent-post-link {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 20px;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      text-decoration: none;
+      transition: all var(--transition-normal);
+    }
+
+    .adjacent-post-link:hover {
+      border-color: var(--color-accent-green);
+      background: rgba(0, 255, 65, 0.04);
+      transform: translateY(-2px);
+    }
+
+    .adj-label {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .adj-title {
+      font-size: 14px;
+      color: var(--color-text-primary);
+      line-height: 1.4;
+    }
+
+    /* ===== Highlight.js overrides ===== */
+    .hljs {
+      background: #0D1117 !important;
+      padding: 20px 24px !important;
+      font-size: 13px !important;
+      line-height: 1.7 !important;
+      font-family: var(--font-mono) !important;
+    }
+
+    pre {
+      margin: 0 !important;
+    }
+
+    /* ===== Article body tables ===== */
+    .article-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    .article-body th {
+      background: var(--color-bg-tertiary);
+      color: var(--color-accent-green);
+      padding: 10px 14px;
+      text-align: left;
+      border: 1px solid var(--color-border);
+      font-family: var(--font-mono);
+    }
+
+    .article-body td {
+      padding: 10px 14px;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      vertical-align: top;
+    }
+
+    .article-body tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Horizontal rule */
+    .article-body hr {
+      border: none;
+      border-top: 1px solid var(--color-border);
+      margin: 32px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Reading Progress -->
+  <div class="reading-progress-bar" id="reading-progress"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-logo">
+        <span>&gt; blog</span><span class="cursor"></span>
+      </a>
+      <ul class="navbar-links">
+        <li><a href="index.html">~/home</a></li>
+        <li><a href="blog.html" class="active">~/blog</a></li>
+        <li><a href="about.html">~/about</a></li>
+      </ul>
+      <button class="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu">
+    <a href="index.html">~/home</a>
+    <a href="blog.html" class="active">~/blog</a>
+    <a href="about.html">~/about</a>
+  </div>
+
+  <!-- Post Header -->
+  <div class="post-header animate-fade-in">
+    <div class="post-header-inner">
+      <a href="blog.html" class="back-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        返回博客列表
+      </a>
+      <h1 id="post-title">加载中...</h1>
+      <div class="post-meta" id="post-meta"></div>
+      <div class="tags" id="post-tags-header"></div>
+    </div>
+  </div>
+
+  <!-- Post Layout -->
+  <div class="post-layout page-transition" id="post-main">
+
+    <!-- Main Content -->
+    <article>
+      <div class="article-body" id="post-content">
+        <div class="loading">渲染文章中...</div>
+      </div>
+
+      <!-- Post Footer -->
+      <div class="post-footer">
+        <div class="post-footer-tags">
+          <h4>文章标签</h4>
+          <div class="tags" id="post-tags-footer"></div>
+        </div>
+
+        <div class="adjacent-posts">
+          <div id="prev-post"></div>
+          <div id="next-post" style="text-align:right"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- TOC Sidebar -->
+    <aside class="post-sidebar" id="toc-wrapper">
+      <div class="toc-box">
+        <div class="toc-title">目录</div>
+        <ul class="toc-list" id="toc-list"></ul>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo-text">&gt; blog_</div>
+          <p>一个热爱代码的程序员，记录技术探索与思考。</p>
+        </div>
+        <div class="footer-links">
+          <div class="footer-links-group">
+            <h4>导航</h4>
+            <ul>
+              <li><a href="index.html">首页</a></li>
+              <li><a href="blog.html">博客</a></li>
+              <li><a href="about.html">关于我</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <p>© 2026 Dev Blog. Built with ❤️ &amp; ☕</p>
+        <div class="social-links">
+          <a href="#" class="social-link" title="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="data/posts.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/post.js"></script>
+  <script>
+    // Sync footer tags after post loads
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const footerTags = document.getElementById('post-tags-footer');
+        if (footerTags && currentPost) {
+          footerTags.innerHTML = renderTags(currentPost.tags, currentPost.tagColors);
+        }
+      }, 200);
+    });
+  </script>
+  <script>
+    // Mobile: close menu on back link click
+    document.querySelectorAll('.mobile-menu a').forEach(a => {
+      a.addEventListener('click', () => {
+        document.querySelector('.hamburger')?.classList.remove('open');
+        document.querySelector('.mobile-menu')?.classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>

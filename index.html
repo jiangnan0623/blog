@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — 李南江的技术空间</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <style>
+    /* ===== Hero Section ===== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding-top: var(--nav-height);
+    }
+
+    #matrix-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.18;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 40%, rgba(0,255,65,0.04) 0%, transparent 65%),
+                  linear-gradient(to bottom, transparent 50%, var(--color-bg-primary) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-left .greeting {
+      font-size: 13px;
+      color: var(--color-accent-green);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-left .greeting::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--color-accent-green);
+    }
+
+    .hero-left h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .hero-left h1 .name-highlight {
+      background: linear-gradient(135deg, var(--color-accent-green), var(--color-accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-left .subtitle {
+      font-size: 18px;
+      color: var(--color-text-secondary);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .hero-left .subtitle .type-role {
+      color: var(--color-accent-cyan);
+    }
+
+    .hero-desc {
+      font-size: 15px;
+      color: var(--color-text-muted);
+      line-height: 1.8;
+      margin-bottom: 32px;
+      max-width: 480px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 24px;
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .hero-stat h3 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--color-accent-green);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .hero-stat p {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    /* Terminal on the right */
+    .hero-right .terminal-window {
+      max-height: 380px;
+      overflow: hidden;
+    }
+
+    #terminal-body {
+      min-height: 280px;
+      max-height: 320px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    #terminal-body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    /* ===== Features strip ===== */
+    .features-strip {
+      background: var(--color-bg-secondary);
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+      padding: 24px 0;
+      overflow: hidden;
+    }
+
+    .features-track {
+      display: flex;
+      gap: 40px;
+      animation: marquee 30s linear infinite;
+      white-space: nowrap;
+    }
+
+    .features-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .feature-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      flex-shrink: 0;
+    }
+
+    .feature-item .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-accent-green);
+    }
+
+    /* ===== Recent Posts ===== */
+    .recent-posts-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 48px;
+    }
+
+    /* ===== Topics ===== */
+    .topics-section {
+      background: var(--color-bg-secondary);
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+    }
+
+    .topic-card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topic-card:hover {
+      border-color: var(--color-accent-green);
+      background: rgba(0, 255, 65, 0.05);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .topic-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .topic-name {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .topic-count {
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .topics-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .topics-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-content { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+    }
+
+    /* ===== CTA Section ===== */
+    .cta-section {
+      padding: 80px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(0,255,65,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-terminal-tag {
+      display: inline-block;
+      font-size: 13px;
+      color: var(--color-accent-green);
+      background: rgba(0, 255, 65, 0.08);
+      border: 1px solid rgba(0, 255, 65, 0.2);
+      border-radius: 20px;
+      padding: 6px 16px;
+      margin-bottom: 20px;
+      font-family: var(--font-mono);
+    }
+
+    .cta-section h2 {
+      font-size: clamp(24px, 4vw, 38px);
+      margin-bottom: 16px;
+    }
+
+    .cta-section p {
+      font-size: 16px;
+      color: var(--color-text-secondary);
+      max-width: 480px;
+      margin: 0 auto 32px;
+    }
+
+    /* Floating particles */
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: var(--color-accent-green);
+      border-radius: 50%;
+      opacity: 0.4;
+      animation: floatUp 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-logo">
+        <span>&gt; blog</span><span class="cursor"></span>
+      </a>
+      <ul class="navbar-links">
+        <li><a href="index.html" class="active">~/home</a></li>
+        <li><a href="blog.html">~/blog</a></li>
+        <li><a href="about.html">~/about</a></li>
+      </ul>
+      <button class="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu">
+    <a href="index.html" class="active">~/home</a>
+    <a href="blog.html">~/blog</a>
+    <a href="about.html">~/about</a>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <canvas id="matrix-canvas"></canvas>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <!-- Left: Text -->
+      <div class="hero-left hero-entrance">
+        <div class="greeting hero-line-1">Hello, World!</div>
+        <h1 class="hero-line-2">
+          我是 <span class="name-highlight">Dev</span>，<br>
+          一名程序员
+        </h1>
+        <p class="subtitle hero-line-3">
+          专注于 <span class="type-role">系统编程</span> · <span class="type-role">云原生</span> · <span class="type-role">Web 全栈</span>
+        </p>
+        <p class="hero-desc hero-line-4">
+          在这里记录技术探索、架构思考与代码实践。<br>
+          相信好的代码是最好的文档。
+        </p>
+        <div class="hero-actions hero-line-5">
+          <a href="blog.html" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            阅读文章
+          </a>
+          <a href="about.html" class="btn btn-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            关于我
+          </a>
+        </div>
+        <div class="hero-stats hero-line-5">
+          <div class="hero-stat">
+            <h3>6+</h3>
+            <p>技术文章</p>
+          </div>
+          <div class="hero-stat">
+            <h3>5+</h3>
+            <p>技术领域</p>
+          </div>
+          <div class="hero-stat">
+            <h3>3+</h3>
+            <p>年经验</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Terminal -->
+      <div class="hero-right animate-fade-in delay-500">
+        <div class="terminal-window scanline-effect">
+          <div class="terminal-header">
+            <div class="terminal-dot red"></div>
+            <div class="terminal-dot yellow"></div>
+            <div class="terminal-dot green"></div>
+            <span class="terminal-title">dev@blog: ~</span>
+          </div>
+          <div class="terminal-body" id="terminal-body">
+            <!-- Lines injected by terminal.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Strip -->
+  <div class="features-strip">
+    <div class="features-track" id="features-track">
+      <!-- Duplicated for infinite scroll -->
+    </div>
+  </div>
+
+  <!-- Recent Posts -->
+  <section class="section">
+    <div class="container">
+      <div class="recent-posts-header">
+        <div class="section-title" style="margin-bottom:0">
+          <span class="prompt">$</span>
+          <h2>近期文章</h2>
+          <div class="line"></div>
+        </div>
+        <a href="blog.html" class="btn btn-ghost" style="flex-shrink:0">
+          查看全部
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="grid-3" id="recent-posts-grid">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Topics Section -->
+  <section class="section topics-section">
+    <div class="container">
+      <div class="section-title">
+        <span class="prompt">$</span>
+        <h2>技术领域</h2>
+        <div class="line"></div>
+      </div>
+      <div class="topics-grid" id="topics-grid">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container" style="position:relative;z-index:1">
+      <div class="cta-terminal-tag">// 保持好奇心</div>
+      <h2>探索更多技术文章</h2>
+      <p>深入底层原理，构建扎实基础，用代码创造价值。</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="blog.html" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          开始阅读
+        </a>
+        <a href="about.html" class="btn btn-outline">联系我</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo-text">&gt; blog_</div>
+          <p>一个热爱代码的程序员，记录技术探索与思考。</p>
+        </div>
+        <div class="footer-links">
+          <div class="footer-links-group">
+            <h4>导航</h4>
+            <ul>
+              <li><a href="index.html">首页</a></li>
+              <li><a href="blog.html">博客</a></li>
+              <li><a href="about.html">关于我</a></li>
+            </ul>
+          </div>
+          <div class="footer-links-group">
+            <h4>主题</h4>
+            <ul>
+              <li><a href="blog.html?tag=Linux">Linux</a></li>
+              <li><a href="blog.html?tag=Rust">Rust</a></li>
+              <li><a href="blog.html?tag=Docker">Docker</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <p>© 2026 Dev Blog. Built with ❤️ &amp; ☕</p>
+        <div class="social-links">
+          <a href="#" class="social-link" title="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          </a>
+          <a href="#" class="social-link" title="Twitter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="#" class="social-link" title="Email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="data/posts.js"></script>
+  <script src="js/matrix.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // ===== Matrix Background =====
+    const matrix = new MatrixRain('matrix-canvas');
+    matrix.start();
+
+    // ===== Terminal =====
+    initTerminalHero();
+
+    // ===== Recent Posts =====
+    function renderRecentPosts() {
+      const grid = document.getElementById('recent-posts-grid');
+      const posts = getRecentPosts(3);
+      const tagColorMap = ['green','cyan','blue','yellow','purple'];
+
+      grid.innerHTML = posts.map((post, idx) => `
+        <a href="post.html?id=${post.id}" class="card post-card reveal" style="animation-delay:${idx * 0.1}s">
+          <div class="post-card-meta">
+            <span class="post-card-date">${formatDate(post.date)}</span>
+            <span class="post-card-read-time">⏱ ${post.readTime}</span>
+          </div>
+          <h3>${post.title}</h3>
+          <p>${post.summary}</p>
+          <div class="post-card-footer">
+            <div class="tags">
+              ${renderTags(post.tags.slice(0, 2), post.tagColors)}
+            </div>
+            <span class="post-card-arrow">→</span>
+          </div>
+        </a>
+      `).join('');
+
+      // Trigger scroll reveal
+      setTimeout(() => {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+      }, 100);
+    }
+
+    // ===== Topics =====
+    const TOPIC_DATA = [
+      { name: 'Linux', icon: '🐧', count: 1, tag: 'Linux' },
+      { name: 'Rust', icon: '🦀', count: 1, tag: 'Rust' },
+      { name: 'Docker', icon: '🐳', count: 1, tag: 'Docker' },
+      { name: 'React', icon: '⚛️', count: 1, tag: 'React' },
+      { name: 'TypeScript', icon: '🔷', count: 1, tag: 'TypeScript' },
+      { name: 'Git', icon: '🌿', count: 1, tag: 'Git' },
+    ];
+
+    function renderTopics() {
+      const grid = document.getElementById('topics-grid');
+      grid.innerHTML = TOPIC_DATA.map(topic => `
+        <a href="blog.html?tag=${topic.tag}" class="topic-card reveal">
+          <div class="topic-icon">${topic.icon}</div>
+          <div class="topic-name">${topic.name}</div>
+          <div class="topic-count">${topic.count} 篇</div>
+        </a>
+      `).join('');
+    }
+
+    // ===== Features Track =====
+    function renderFeaturesStrip() {
+      const items = [
+        'Rust 系统编程', 'Linux 内核原理', 'Docker 容器化', 'React 性能优化',
+        'TypeScript 类型系统', 'Git 内部原理', '分布式系统设计', 'CI/CD 流水线',
+        'WebAssembly', '微服务架构', 'PostgreSQL 调优', 'Kubernetes 编排'
+      ];
+      const track = document.getElementById('features-track');
+      // Duplicate for seamless loop
+      const doubled = [...items, ...items];
+      track.innerHTML = doubled.map(item => `
+        <span class="feature-item">
+          <span class="dot"></span>
+          ${item}
+        </span>
+      `).join('');
+    }
+
+    renderRecentPosts();
+    renderTopics();
+    renderFeaturesStrip();
+  </script>
+</body>
+</html>

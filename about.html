@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于我 — Dev Blog</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <style>
+    /* ===== Profile Hero ===== */
+    .profile-hero {
+      padding: calc(var(--nav-height) + 64px) 0 64px;
+      background: linear-gradient(180deg, var(--color-bg-secondary) 0%, var(--color-bg-primary) 100%);
+      border-bottom: 1px solid var(--color-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(0,255,65,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .profile-hero-inner {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 20px;
+      border: 2px solid var(--color-border-hover);
+      box-shadow: var(--shadow-glow);
+      transition: all var(--transition-normal);
+    }
+
+    .profile-avatar:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 40px rgba(0, 255, 65, 0.25);
+    }
+
+    .profile-avatar-badge {
+      position: absolute;
+      bottom: -8px;
+      right: -8px;
+      width: 32px;
+      height: 32px;
+      background: var(--color-accent-green);
+      border-radius: 50%;
+      border: 3px solid var(--color-bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .profile-info h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .profile-role {
+      font-size: 16px;
+      color: var(--color-accent-cyan);
+      font-family: var(--font-mono);
+      margin-bottom: 12px;
+    }
+
+    .profile-role .at-sign {
+      color: var(--color-text-muted);
+    }
+
+    .profile-bio {
+      font-size: 15px;
+      color: var(--color-text-secondary);
+      line-height: 1.7;
+      max-width: 520px;
+      margin-bottom: 20px;
+    }
+
+    .profile-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .profile-social-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .profile-social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      transition: all var(--transition-fast);
+    }
+
+    .profile-social-btn:hover {
+      color: var(--color-accent-green);
+      border-color: var(--color-accent-green);
+      background: rgba(0, 255, 65, 0.05);
+    }
+
+    @media (max-width: 768px) {
+      .profile-hero-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 24px;
+      }
+      .profile-badges, .profile-social-row {
+        justify-content: center;
+      }
+    }
+
+    /* ===== Skills Section ===== */
+    .skills-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 28px;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 4px;
+      width: fit-content;
+    }
+
+    .skills-tab {
+      padding: 8px 18px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: none;
+      background: none;
+    }
+
+    .skills-tab.active {
+      background: rgba(0, 255, 65, 0.1);
+      color: var(--color-accent-green);
+      border: 1px solid rgba(0, 255, 65, 0.2);
+    }
+
+    .skills-panel {
+      display: none;
+    }
+
+    .skills-panel.active {
+      display: block;
+    }
+
+    /* ===== Stats Row ===== */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .stat-card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all var(--transition-normal);
+    }
+
+    .stat-card:hover {
+      border-color: var(--color-accent-green);
+      box-shadow: var(--shadow-glow);
+      transform: translateY(-3px);
+    }
+
+    .stat-card .stat-num {
+      font-size: 36px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      background: linear-gradient(135deg, var(--color-accent-green), var(--color-accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .stat-label {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+    }
+
+    @media (max-width: 640px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ===== Contact Cards ===== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .contact-card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      transition: all var(--transition-normal);
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--color-accent-green), var(--color-accent-cyan));
+      transform: scaleX(0);
+      transition: transform var(--transition-normal);
+    }
+
+    .contact-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .contact-card:hover {
+      border-color: var(--color-accent-green);
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+    }
+
+    .contact-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 16px;
+      background: rgba(0, 255, 65, 0.08);
+      border: 1px solid rgba(0, 255, 65, 0.2);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-accent-green);
+      transition: all var(--transition-normal);
+    }
+
+    .contact-card:hover .contact-icon {
+      background: rgba(0, 255, 65, 0.15);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .contact-card h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .contact-card p {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== Section Layout for skills ===== */
+    .skills-about-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .skills-about-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-logo">
+        <span>&gt; blog</span><span class="cursor"></span>
+      </a>
+      <ul class="navbar-links">
+        <li><a href="index.html">~/home</a></li>
+        <li><a href="blog.html">~/blog</a></li>
+        <li><a href="about.html" class="active">~/about</a></li>
+      </ul>
+      <button class="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu">
+    <a href="index.html">~/home</a>
+    <a href="blog.html">~/blog</a>
+    <a href="about.html" class="active">~/about</a>
+  </div>
+
+  <!-- Profile Hero -->
+  <section class="profile-hero">
+    <div class="container">
+      <div class="profile-hero-inner">
+        <!-- Avatar -->
+        <div class="profile-avatar-wrap animate-scale-in">
+          <img src="assets/avatar.svg" alt="Avatar" class="profile-avatar" onerror="this.src='https://placehold.co/140x140/1E2433/00FF41?text=DEV'">
+          <div class="profile-avatar-badge">✓</div>
+        </div>
+
+        <!-- Info -->
+        <div class="animate-fade-in-up delay-100">
+          <h1>Dev <span style="color:var(--color-accent-green)">.</span></h1>
+          <p class="profile-role">
+            <span class="at-sign">// </span>Full-Stack Engineer &amp; Open Source Contributor
+          </p>
+          <p class="profile-bio">
+            5 年全栈开发经验，专注于 Rust 系统编程、云原生架构与 TypeScript 工程化。
+            热爱探索底层原理，相信写出干净优雅的代码是一种工匠精神。
+          </p>
+          <div class="profile-badges">
+            <span class="tag tag-green">Rust</span>
+            <span class="tag tag-blue">TypeScript</span>
+            <span class="tag tag-cyan">Kubernetes</span>
+            <span class="tag tag-yellow">Linux</span>
+            <span class="tag tag-purple">开源爱好者</span>
+          </div>
+          <div class="profile-social-row">
+            <a href="#" class="profile-social-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+            <a href="#" class="profile-social-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              Twitter
+            </a>
+            <a href="mailto:dev@example.com" class="profile-social-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              dev@example.com
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="section" style="padding-bottom:48px">
+    <div class="container">
+      <div class="stats-row">
+        <div class="stat-card reveal">
+          <div class="stat-num">5+</div>
+          <div class="stat-label">年开发经验</div>
+        </div>
+        <div class="stat-card reveal delay-100">
+          <div class="stat-num">20+</div>
+          <div class="stat-label">开源项目</div>
+        </div>
+        <div class="stat-card reveal delay-200">
+          <div class="stat-num">6</div>
+          <div class="stat-label">技术文章</div>
+        </div>
+        <div class="stat-card reveal delay-300">
+          <div class="stat-num">10+</div>
+          <div class="stat-label">掌握技术栈</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills + Timeline -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="skills-about-layout">
+
+        <!-- Skills -->
+        <div class="reveal-left">
+          <div class="section-title">
+            <span class="prompt">$</span>
+            <h2>技能栈</h2>
+            <div class="line"></div>
+          </div>
+
+          <div class="skills-tabs">
+            <button class="skills-tab active" onclick="switchTab('frontend')">前端</button>
+            <button class="skills-tab" onclick="switchTab('backend')">后端</button>
+            <button class="skills-tab" onclick="switchTab('devops')">DevOps</button>
+          </div>
+
+          <div id="skills-panel-frontend" class="skills-panel active">
+            <div id="skills-frontend"></div>
+          </div>
+          <div id="skills-panel-backend" class="skills-panel">
+            <div id="skills-backend"></div>
+          </div>
+          <div id="skills-panel-devops" class="skills-panel">
+            <div id="skills-devops"></div>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="reveal-right">
+          <div class="section-title">
+            <span class="prompt">$</span>
+            <h2>工作经历</h2>
+            <div class="line"></div>
+          </div>
+          <div class="timeline" id="timeline">
+            <!-- Injected by about.js -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section" style="background:var(--color-bg-secondary);border-top:1px solid var(--color-border)">
+    <div class="container">
+      <div class="section-title">
+        <span class="prompt">$</span>
+        <h2>联系我</h2>
+        <div class="line"></div>
+      </div>
+      <div class="contact-grid">
+        <a href="#" class="contact-card reveal">
+          <div class="contact-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          </div>
+          <h3>GitHub</h3>
+          <p>@devblog · 20+ 开源项目</p>
+        </a>
+        <a href="#" class="contact-card reveal delay-100">
+          <div class="contact-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </div>
+          <h3>Twitter / X</h3>
+          <p>@devblog · 技术思考</p>
+        </a>
+        <a href="mailto:dev@example.com" class="contact-card reveal delay-200">
+          <div class="contact-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </div>
+          <h3>Email</h3>
+          <p>dev@example.com</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo-text">&gt; blog_</div>
+          <p>一个热爱代码的程序员，记录技术探索与思考。</p>
+        </div>
+        <div class="footer-links">
+          <div class="footer-links-group">
+            <h4>导航</h4>
+            <ul>
+              <li><a href="index.html">首页</a></li>
+              <li><a href="blog.html">博客</a></li>
+              <li><a href="about.html">关于我</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <p>© 2026 Dev Blog. Built with ❤️ &amp; ☕</p>
+        <div class="social-links">
+          <a href="#" class="social-link" title="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          </a>
+          <a href="#" class="social-link" title="Email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/posts.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/about.js"></script>
+  <script>
+    // ===== Skills Tab Switch =====
+    function switchTab(tab) {
+      document.querySelectorAll('.skills-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick').includes(tab));
+      });
+      document.querySelectorAll('.skills-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      document.getElementById(`skills-panel-${tab}`)?.classList.add('active');
+
+      // Re-trigger animations for newly visible bars
+      setTimeout(() => {
+        document.querySelectorAll(`#skills-panel-${tab} .skill-fill`).forEach(bar => {
+          const percent = bar.dataset.percent;
+          bar.style.transition = 'none';
+          bar.style.width = '0%';
+          setTimeout(() => {
+            bar.style.transition = 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
+            bar.style.width = `${percent}%`;
+          }, 50);
+        });
+      }, 50);
+    }
+  </script>
+</body>
+</html>
