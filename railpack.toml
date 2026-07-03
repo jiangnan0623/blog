@@ -1,0 +1,7 @@
+[build]
+# This is a static website, no build step needed
+
+[deploy]
+# Use Caddy to serve static files
+# No start command needed - Caddy will handle it automatically
+
